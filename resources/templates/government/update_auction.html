@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Auction | Government</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --sidebar-w:260px; --primary:#2d6a4f; --green:#1cc88a; --yellow:#f6c23e; --red:#e74a3b; --dark:#1a1c23; --light:#f8f9fc; }
+        * { box-sizing:border-box; }
+        body { font-family:'Inter',sans-serif; background:var(--light); margin:0; }
+        #sidebar { width:var(--sidebar-w); height:100vh; position:fixed; top:0; left:0; background:var(--dark); z-index:100; display:flex; flex-direction:column; overflow-y:auto; }
+        .sidebar-brand { padding:22px 20px; border-bottom:1px solid rgba(255,255,255,0.06); text-align:center; }
+        .sidebar-brand .logo { font-size:1.5rem; }
+        .sidebar-brand h5 { color:#fff; font-weight:800; margin:6px 0 2px; font-size:1rem; }
+        .sidebar-brand small { color:rgba(255,255,255,0.4); font-size:0.75rem; }
+        .nav-section { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1rem; color:rgba(255,255,255,0.3); padding:18px 20px 6px; font-weight:600; }
+        .sidebar-link { display:flex; align-items:center; gap:10px; color:rgba(255,255,255,0.65); text-decoration:none; padding:11px 20px; font-size:0.87rem; font-weight:500; border-left:3px solid transparent; transition:all 0.2s; }
+        .sidebar-link:hover, .sidebar-link.active { color:#fff; background:rgba(255,255,255,0.06); border-left-color:var(--primary); }
+        .sidebar-link .icon { font-size:1rem; width:20px; text-align:center; }
+        .sidebar-footer { margin-top:auto; padding:16px; border-top:1px solid rgba(255,255,255,0.06); }
+        .logout-btn { display:block; text-align:center; background:rgba(231,74,59,0.15); color:#e74a3b; border:1px solid rgba(231,74,59,0.3); padding:9px; border-radius:8px; text-decoration:none; font-size:0.85rem; font-weight:600; }
+        .logout-btn:hover { background:rgba(231,74,59,0.25); color:#e74a3b; }
+        #main { margin-left:var(--sidebar-w); min-height:100vh; display:flex; flex-direction:column; }
+        .topbar { background:#fff; padding:0 30px; height:65px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 1px 0 #eee; position:sticky; top:0; z-index:50; }
+        .topbar h5 { font-weight:700; color:var(--dark); margin:0; }
+        .clock-badge { background:var(--light); border:1px solid #e8e8e8; border-radius:8px; padding:6px 12px; font-size:0.8rem; color:#555; font-weight:600; }
+        .gov-badge { background:linear-gradient(135deg,var(--primary),#1b4332); color:#fff; padding:6px 14px; border-radius:20px; font-size:0.8rem; font-weight:700; }
+        .page-body { padding:28px 30px; flex:1; }
+        .alert { border-radius:10px; font-size:0.87rem; border:none; }
+        .alert-success { background:#d1f0e3; color:#0a5c38; }
+        .alert-danger { background:#fde8e8; color:#7b1a1a; }
+        .form-card { background:#fff; border-radius:14px; box-shadow:0 2px 16px rgba(0,0,0,0.07); overflow:hidden; max-width:780px; margin:0 auto; }
+        .form-card-header { background:linear-gradient(135deg,var(--primary),#1b4332); padding:22px 28px; }
+        .form-card-header h5 { color:#fff; font-weight:700; margin:0; font-size:1.05rem; }
+        .form-card-header p { color:rgba(255,255,255,0.7); margin:4px 0 0; font-size:0.83rem; }
+        .form-card-body { padding:28px; }
+        .form-label { font-size:0.85rem; font-weight:600; color:#4e5e7a; margin-bottom:5px; }
+        .form-control, .form-select { border:1.5px solid #e0e4ef; border-radius:8px; padding:10px 14px; font-size:0.9rem; transition:border-color 0.2s; }
+        .form-control:focus, .form-select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(45,106,79,0.15); }
+        .form-text { font-size:0.78rem; color:#aaa; margin-top:4px; }
+        .btn-submit { background:linear-gradient(135deg,var(--primary),#1b4332); border:none; border-radius:8px; padding:11px 28px; font-weight:700; color:#fff; font-size:0.92rem; cursor:pointer; transition:opacity 0.2s; }
+        .btn-submit:hover { opacity:0.9; }
+        .btn-cancel { background:var(--light); border:1.5px solid #e0e4ef; border-radius:8px; padding:11px 22px; font-weight:600; color:#666; font-size:0.92rem; text-decoration:none; }
+        .section-divider { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08rem; color:#bbb; margin:20px 0 14px; padding-bottom:8px; border-bottom:1px solid #f0f0f0; }
+        .photo-preview { width:100%; max-height:160px; object-fit:cover; border-radius:10px; border:1px solid #eee; margin-bottom:10px; }
+    </style>
+</head>
+<body>
+
+<nav id="sidebar">
+    <div class="sidebar-brand"><div class="logo">🏛️</div><h5>SmartPortal</h5><small>Government Panel</small></div>
+    <div class="nav-section">Main</div>
+    <a th:href="@{/government/dashboard}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+    <div class="nav-section">Auctions</div>
+    <a th:href="@{/government/auctions}" class="sidebar-link active"><span class="icon">🔨</span> All Auctions</a>
+    <a th:href="@{/government/auction/create}" class="sidebar-link"><span class="icon">➕</span> Create Auction</a>
+    <div class="nav-section">Tenders</div>
+    <a th:href="@{/government/tenders}" class="sidebar-link"><span class="icon">📋</span> All Tenders</a>
+    <a th:href="@{/government/tender/create}" class="sidebar-link"><span class="icon">➕</span> Create Tender</a>
+    <div class="nav-section">Public</div>
+    <a th:href="@{/}" class="sidebar-link"><span class="icon">🌐</span> View Site</a>
+    <div class="sidebar-footer">
+        <a th:href="@{/logout}" class="logout-btn mb-2">🚪 Logout</a>
+        <button type="button" class="logout-btn" style="width:100%;background:rgba(231,74,59,.08);color:#e74a3b;border:1px solid rgba(231,74,59,.2);cursor:pointer;margin-top:4px" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">🗑️ Delete Account</button>
+    </div>
+</nav>
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;border:none;box-shadow:0 10px 40px rgba(0,0,0,.15)">
+            <div class="modal-header" style="border-bottom:1px solid #f0f0f0;padding:20px 24px">
+                <h5 class="modal-title" id="deleteAccountModalLabel" style="font-weight:700;color:#e74a3b;font-size:1rem">⚠️ Delete Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/government/delete-account}" method="post"><input type="hidden" name="_csrf" th:value="${_csrf}" />
+                <div class="modal-body" style="padding:24px">
+                    <div style="background:#fef2f2;border-radius:10px;padding:16px;margin-bottom:18px">
+                        <p style="margin:0;font-size:.87rem;color:#7b1a1a;font-weight:500">🚨 <strong>This action is permanent and cannot be undone.</strong><br>All your auctions, tenders, and data will be permanently deleted.</p>
+                    </div>
+                    <label for="deletePassword" style="font-size:.85rem;font-weight:600;color:#555;margin-bottom:6px;display:block">Enter your password to confirm:</label>
+                    <input type="password" name="password" id="deletePassword" required minlength="6" class="form-control" style="border-radius:8px;padding:10px 14px;font-size:.9rem" placeholder="Your current password">
+                </div>
+                <div class="modal-footer" style="border-top:1px solid #f0f0f0;padding:16px 24px">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius:8px;font-weight:600;font-size:.85rem">Cancel</button>
+                    <button type="submit" class="btn" style="background:#e74a3b;color:#fff;border-radius:8px;font-weight:700;font-size:.85rem;padding:8px 20px">🗑️ Delete My Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div id="main">
+    <div class="topbar">
+        <h5>✏️ Update Auction</h5>
+        <div style="display:flex;align-items:center;gap:14px">
+            <div class="clock-badge">🕐 <span id="clock"></span></div>
+            <div class="gov-badge">🏛️ <span th:text="${govName}">Authority</span></div>
+        </div>
+    </div>
+
+    <div class="page-body">
+        <div th:if="${success}" class="alert alert-success mb-4" th:text="${success}"></div>
+        <div th:if="${error}"   class="alert alert-danger  mb-4" th:text="${error}"></div>
+
+        <div class="form-card">
+            <div class="form-card-header">
+                <h5>✏️ Edit Auction Details</h5>
+                <p>Modify public asset auction parameters and schedule</p>
+            </div>
+            <div class="form-card-body">
+                <form th:action="@{/government/auction/save}"
+                      th:object="${auction}"
+                      method="post"
+                      enctype="multipart/form-data"><input type="hidden" name="_csrf" th:value="${_csrf}" />
+                    <input type="hidden" th:field="*{id}">
+                    <!-- BUG-03 FIX: Include version for optimistic locking -->
+                    <input type="hidden" th:field="*{version}">
+                    <!-- BUG-04 FIX: Preserve currentHighestBid and status during updates -->
+                    <input type="hidden" th:field="*{currentHighestBid}">
+                    <input type="hidden" th:field="*{status}">
+
+                    <div class="section-divider">Asset Information</div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Auction Title *</label>
+                            <input type="text" th:field="*{title}" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Asset Description</label>
+                            <textarea th:field="*{description}" class="form-control" rows="4"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Starting Reserve Price (₹) *</label>
+                            <input type="number" th:field="*{startingPrice}" class="form-control"
+                                   min="1" step="0.01" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Asset Media / Photo</label>
+                            <img th:if="${auction.photo != null and !#strings.isEmpty(auction.photo)}"
+                                 th:src="@{'/uploads/' + ${auction.photo}}"
+                                 class="photo-preview">
+                            <input type="file" name="imageFile" class="form-control" accept="image/*">
+                            <div class="form-text">Leave blank to retain current asset photo.</div>
+                        </div>
+                    </div>
+
+                    <div class="section-divider">Schedule &amp; Compliance</div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Auction Date *</label>
+                            <input type="date" th:field="*{auctionDate}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Start Time *</label>
+                            <input type="time" th:field="*{auctionTime}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Active Duration (Mins) *</label>
+                            <input type="number" th:field="*{durationMinutes}" class="form-control"
+                                   min="30" required>
+                            <div class="form-text">Standard minimum: 30 minutes</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 mt-4">
+                        <a th:href="@{/government/auctions}" class="btn-cancel">Discard Changes</a>
+                        <button type="submit" class="btn-submit">💾 Save Updates</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    function updateClock() {
+        document.getElementById('clock').textContent =
+            new Date().toLocaleString('en-IN', {
+                day:'2-digit',month:'short',year:'numeric',
+                hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true
+            });
+    }
+    updateClock(); setInterval(updateClock, 1000);
+</script>
+
+<link rel="stylesheet" th:href="@{/css/chatbot.css}">
+<script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

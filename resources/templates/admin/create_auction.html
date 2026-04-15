@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Auction | Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --sidebar-w:260px; --primary:#4e73df; --green:#1cc88a; --yellow:#f6c23e; --red:#e74a3b; --dark:#1a1c23; --light:#f8f9fc; }
+        * { box-sizing:border-box; }
+        body { font-family:'Inter',sans-serif; background:var(--light); margin:0; }
+        #sidebar { width:var(--sidebar-w); height:100vh; position:fixed; top:0; left:0; background:var(--dark); z-index:100; display:flex; flex-direction:column; overflow-y:auto; }
+        .sidebar-brand { padding:22px 20px; border-bottom:1px solid rgba(255,255,255,0.06); text-align:center; }
+        .sidebar-brand .logo { font-size:1.5rem; }
+        .sidebar-brand h5 { color:#fff; font-weight:800; margin:6px 0 2px; font-size:1rem; }
+        .sidebar-brand small { color:rgba(255,255,255,0.4); font-size:0.75rem; }
+        .nav-section { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1rem; color:rgba(255,255,255,0.3); padding:18px 20px 6px; font-weight:600; }
+        .sidebar-link { display:flex; align-items:center; gap:10px; color:rgba(255,255,255,0.65); text-decoration:none; padding:11px 20px; font-size:0.87rem; font-weight:500; border-left:3px solid transparent; transition:all 0.2s; }
+        .sidebar-link:hover, .sidebar-link.active { color:#fff; background:rgba(255,255,255,0.06); border-left-color:var(--primary); }
+        .sidebar-link .icon { font-size:1rem; width:20px; text-align:center; }
+        .sidebar-footer { margin-top:auto; padding:16px; border-top:1px solid rgba(255,255,255,0.06); }
+        .logout-btn { display:block; text-align:center; background:rgba(231,74,59,0.15); color:#e74a3b; border:1px solid rgba(231,74,59,0.3); padding:9px; border-radius:8px; text-decoration:none; font-size:0.85rem; font-weight:600; transition:all 0.2s; }
+        .logout-btn:hover { background:rgba(231,74,59,0.25); color:#e74a3b; }
+        #main { margin-left:var(--sidebar-w); min-height:100vh; display:flex; flex-direction:column; }
+        .topbar { background:#fff; padding:0 30px; height:65px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 1px 0 #eee; position:sticky; top:0; z-index:50; }
+        .topbar h5 { font-weight:700; color:var(--dark); margin:0; }
+        .clock-badge { background:var(--light); border:1px solid #e8e8e8; border-radius:8px; padding:6px 12px; font-size:0.8rem; color:#555; font-weight:600; }
+        .admin-badge { background:linear-gradient(135deg,var(--primary),#224abe); color:#fff; padding:6px 14px; border-radius:20px; font-size:0.8rem; font-weight:700; }
+        .page-body { padding:28px 30px; flex:1; }
+        .alert { border-radius:10px; font-size:0.87rem; border:none; }
+        .alert-success { background:#d1f0e3; color:#0a5c38; }
+        .alert-danger { background:#fde8e8; color:#7b1a1a; }
+        .form-card { background:#fff; border-radius:14px; box-shadow:0 2px 16px rgba(0,0,0,0.07); overflow:hidden; max-width:780px; margin:0 auto; }
+        .form-card-header { background:linear-gradient(135deg,var(--primary),#224abe); padding:22px 28px; }
+        .form-card-header h5 { color:#fff; font-weight:700; margin:0; font-size:1.05rem; }
+        .form-card-header p { color:rgba(255,255,255,0.7); margin:4px 0 0; font-size:0.83rem; }
+        .form-card-body { padding:28px; }
+        .form-label { font-size:0.85rem; font-weight:600; color:#4e5e7a; margin-bottom:5px; }
+        .form-control, .form-select { border:1.5px solid #e0e4ef; border-radius:8px; padding:10px 14px; font-size:0.9rem; transition:border-color 0.2s; }
+        .form-control:focus, .form-select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(78,115,223,0.1); }
+        .form-text { font-size:0.78rem; color:#aaa; margin-top:4px; }
+        .btn-submit { background:linear-gradient(135deg,var(--primary),#224abe); border:none; border-radius:8px; padding:11px 28px; font-weight:700; color:#fff; font-size:0.92rem; cursor:pointer; transition:opacity 0.2s; }
+        .btn-submit:hover { opacity:0.88; }
+        .btn-cancel { background:var(--light); border:1.5px solid #e0e4ef; border-radius:8px; padding:11px 22px; font-weight:600; color:#666; font-size:0.92rem; text-decoration:none; transition:all 0.2s; }
+        .btn-cancel:hover { background:#eee; color:#444; }
+        .section-divider { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08rem; color:#bbb; margin:20px 0 14px; padding-bottom:8px; border-bottom:1px solid #f0f0f0; }
+    </style>
+</head>
+<body>
+
+<nav id="sidebar">
+    <div class="sidebar-brand">
+        <div class="logo">🏛️</div>
+        <h5>SmartPortal</h5>
+        <small>Admin Panel</small>
+    </div>
+    <div class="nav-section">Main</div>
+    <a th:href="@{/admin/dashboard}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+    <div class="nav-section">Users</div>
+    <a th:href="@{/admin/users}" class="sidebar-link"><span class="icon">👥</span> Manage Users</a>
+    <div class="nav-section">Auctions</div>
+    <a th:href="@{/admin/auctions}" class="sidebar-link"><span class="icon">🔨</span> All Auctions</a>
+    <a th:href="@{/admin/auction/create}" class="sidebar-link active"><span class="icon">➕</span> Create Auction</a>
+    <div class="nav-section">Tenders</div>
+    <a th:href="@{/admin/tenders}" class="sidebar-link"><span class="icon">📋</span> All Tenders</a>
+    <a th:href="@{/admin/tender/create}" class="sidebar-link"><span class="icon">➕</span> Create Tender</a>
+    <div class="nav-section">Public</div>
+    <a th:href="@{/}" class="sidebar-link"><span class="icon">🌐</span> View Site</a>
+    <div class="sidebar-footer">
+        <a th:href="@{/logout}" class="logout-btn">🚪 Logout</a>
+    </div>
+</nav>
+
+<div id="main">
+    <div class="topbar">
+        <h5>➕ Create New Auction</h5>
+        <div style="display:flex;align-items:center;gap:14px">
+            <div class="clock-badge">🕐 <span id="clock"></span></div>
+            <div class="admin-badge">👑 <span th:text="${adminName}">Admin</span></div>
+        </div>
+    </div>
+
+    <div class="page-body">
+        <div th:if="${success}" class="alert alert-success mb-4" th:text="${success}"></div>
+        <div th:if="${error}"   class="alert alert-danger  mb-4" th:text="${error}"></div>
+
+        <div class="form-card">
+            <div class="form-card-header">
+                <h5>🔨 New Auction Details</h5>
+                <p>Fill in the information below to publish a new auction</p>
+            </div>
+            <div class="form-card-body">
+                <form th:action="@{/admin/auction/save}"
+                      th:object="${auction}"
+                      method="post"
+                      enctype="multipart/form-data"><input type="hidden" name="_csrf" th:value="${_csrf}" />
+
+                    <div class="section-divider">Basic Information</div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Auction Title *</label>
+                            <input type="text" th:field="*{title}" class="form-control"
+                                   placeholder="Enter a clear, descriptive title" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea th:field="*{description}" class="form-control" rows="4"
+                                      placeholder="Describe the item being auctioned..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Starting Price (₹) *</label>
+                            <input type="number" th:field="*{startingPrice}" class="form-control"
+                                   placeholder="0.00" min="1" step="0.01" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Item Photo</label>
+                            <input type="file" name="imageFile" class="form-control" accept="image/*">
+                            <div class="form-text">JPG, PNG, WEBP — max 10MB</div>
+                        </div>
+                    </div>
+
+                    <div class="section-divider">Schedule</div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Auction Date *</label>
+                            <input type="date" th:field="*{auctionDate}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Start Time *</label>
+                            <input type="time" th:field="*{auctionTime}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Duration (Minutes) *</label>
+                            <input type="number" th:field="*{durationMinutes}" class="form-control"
+                                   placeholder="Min 30" min="30" required>
+                            <div class="form-text">Minimum 30 minutes required</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 mt-4">
+                        <a th:href="@{/admin/auctions}" class="btn-cancel">Cancel</a>
+                        <button type="submit" class="btn-submit">🚀 Publish Auction</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function updateClock() {
+        document.getElementById('clock').textContent =
+            new Date().toLocaleString('en-IN', {
+                day:'2-digit',month:'short',year:'numeric',
+                hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true
+            });
+    }
+    updateClock(); setInterval(updateClock, 1000);
+
+    // Auto-set min date to today
+    document.querySelector('input[type="date"]').min =
+        new Date().toISOString().split('T')[0];
+</script>
+
+<link rel="stylesheet" th:href="@{/css/chatbot.css}">
+<script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>
